@@ -375,7 +375,7 @@ namespace kokurina_practic
                    ==================================================================== */
 
                 if (bonus.Type == 1)
-                    g.FillEllipse(Brushes.Red, bonus.X, bonus.Y, bonus.Size, bonus.Size);
+                    g.DrawImage(Properties.Resources.bonus_life, bonus.X, bonus.Y, bonus.Size, bonus.Size);
                 else if (bonus.Type == 2)
                     g.FillEllipse(Brushes.Lime, bonus.X, bonus.Y, bonus.Size, bonus.Size);
             }

@@ -68,7 +68,7 @@ namespace kokurina_practic
             this.label1.BackColor = System.Drawing.Color.MediumOrchid;
             this.label1.Font = new System.Drawing.Font("Impact", 30F);
             this.label1.ForeColor = System.Drawing.Color.Indigo;
-            this.label1.Location = new System.Drawing.Point(191, 173);
+            this.label1.Location = new System.Drawing.Point(176, 184);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(241, 48);
             this.label1.TabIndex = 3;
@@ -79,7 +79,6 @@ namespace kokurina_practic
             this.button3.BackColor = System.Drawing.Color.MediumOrchid;
             this.button3.Font = new System.Drawing.Font("Impact", 40F);
             this.button3.ForeColor = System.Drawing.Color.Indigo;
-            this.button3.Image = ((System.Drawing.Image)(resources.GetObject("button3.Image")));
             this.button3.Location = new System.Drawing.Point(244, 253);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(120, 78);

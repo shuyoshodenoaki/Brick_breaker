@@ -55,7 +55,6 @@ namespace kokurina_practic
             this.button2.BackColor = System.Drawing.Color.MediumOrchid;
             this.button2.Font = new System.Drawing.Font("Impact", 20F);
             this.button2.ForeColor = System.Drawing.Color.Indigo;
-            this.button2.Image = ((System.Drawing.Image)(resources.GetObject("button2.Image")));
             this.button2.Location = new System.Drawing.Point(206, 113);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(261, 48);
@@ -82,7 +81,6 @@ namespace kokurina_practic
             this.button1.BackColor = System.Drawing.Color.MediumOrchid;
             this.button1.Font = new System.Drawing.Font("Impact", 20F);
             this.button1.ForeColor = System.Drawing.Color.Indigo;
-            this.button1.Image = ((System.Drawing.Image)(resources.GetObject("button1.Image")));
             this.button1.Location = new System.Drawing.Point(206, 206);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(261, 48);
@@ -96,7 +94,6 @@ namespace kokurina_practic
             this.button3.BackColor = System.Drawing.Color.MediumOrchid;
             this.button3.Font = new System.Drawing.Font("Impact", 20F);
             this.button3.ForeColor = System.Drawing.Color.Indigo;
-            this.button3.Image = ((System.Drawing.Image)(resources.GetObject("button3.Image")));
             this.button3.Location = new System.Drawing.Point(206, 294);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(261, 48);
