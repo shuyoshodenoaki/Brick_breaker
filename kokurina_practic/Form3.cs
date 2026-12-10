@@ -65,13 +65,19 @@ namespace kokurina_practic
             float ballSpeed;
             int paddleWidth;
 
-            //параметры сложностей
+            
+            int bonusChance; // ДОБАВЛЕНО: шанс выпадения бонуса
+
             switch (currentDifficulty)
             {
-                case 0: ballSpeed = 3.5f; paddleWidth = 140; lives = 5; break;
-                case 1: ballSpeed = 7.0f; paddleWidth = 100; lives = 3; break;
-                case 2: ballSpeed = 12.0f; paddleWidth = 60; lives = 1; break;
-                default: ballSpeed = 5.0f; paddleWidth = 100; lives = 3; break;
+                // На легком - 50% шанс (много бонусов)
+                case 0: ballSpeed = 3.5f; paddleWidth = 140; lives = 5; bonusChance = 50; break;
+                // На среднем - 25%
+                case 1: ballSpeed = 7.0f; paddleWidth = 100; lives = 3; bonusChance = 25; break;
+                // На сложном - всего 10% (бонусы редкость)
+                case 2: ballSpeed = 12.0f; paddleWidth = 60; lives = 1; bonusChance = 10; break;
+
+                default: ballSpeed = 5.0f; paddleWidth = 100; lives = 3; bonusChance = 25; break;
             }
 
             defaultPaddleWidth = paddleWidth;
@@ -129,10 +135,19 @@ namespace kokurina_practic
                                                offsetY + r * (brickHeight + padding),
                                                brickWidth, brickHeight, health);
 
-                    // Шанс 25%, что в разрушаемом кирпиче будет бонус
-                    if (health > 0 && random.Next(100) < 25)
+                    // Используем переменную bonusChance вместо фиксированного числа
+                    if (health > 0 && random.Next(100) < bonusChance)
                     {
-                        newBrick.BonusType = random.Next(1, 3);
+                        // ДОБАВЛЕНО: На легком уровне (0) с шансом 70% будет падать расширение платформы,
+                        // а не жизнь. На остальных уровнях шанс 50/50.
+                        if (currentDifficulty == 0 && random.Next(100) < 70)
+                        {
+                            newBrick.BonusType = 2; // 2 - это расширение платформы
+                        }
+                        else
+                        {
+                            newBrick.BonusType = random.Next(1, 3); // 1 или 2
+                        }
                     }
 
                     bricks.Add(newBrick);
@@ -170,6 +185,8 @@ namespace kokurina_practic
             if (ball.X <= 0 || ball.X + ball.Size >= screenWidth) ball.SpeedX *= -1;
             if (ball.Y <= 0) ball.SpeedY *= -1;
 
+            //Проигрыш
+
             if (ball.Y > screenHeight)
             {
                 lives--;
@@ -177,7 +194,7 @@ namespace kokurina_practic
                 {
                     isGameOver = true;
                     gameTimer.Stop();
-                    MessageBox.Show($"Слабость. Попробуйте снова. \nВаш счет: {score}", "GAME OVER");
+                    MessageBox.Show($"Слабость. Удали игру. \nВаш счет: {score}", "GAME OVER");
 
                     // ВОЗВРАЩЕНО КАК БЫЛО:
                     Form1 form1 = new Form1();
@@ -297,7 +314,6 @@ namespace kokurina_practic
                 gameTimer.Stop();
                 MessageBox.Show($"Братан ты крут) \nВаш счет: {score}", "ПОБЕДА!");
 
-                // ВОЗВРАЩЕНО КАК БЫЛО:
                 Form1 form1 = new Form1();
                 form1.Show();
                 this.Hide();
@@ -353,13 +369,13 @@ namespace kokurina_practic
                 {
                     if (brick.BonusType == 1)
                     {
-                        // Картинка жизни по центру кирпича
-                        g.DrawImage(Properties.Resources.bonus_life, brick.X + brick.Width / 2 - 8, brick.Y + brick.Height / 2 - 8, 16, 16);
+                        // Картинка жизни по центру кирпича (УВЕЛИЧЕНО до 24x24)
+                        g.DrawImage(Properties.Resources.bonus_life, brick.X + brick.Width / 2 - 12, brick.Y + brick.Height / 2 - 12, 24, 24);
                     }
                     else if (brick.BonusType == 2)
                     {
-                        // Картинка расширения платформы по центру
-                        g.DrawImage(Properties.Resources.bonus_paddle, brick.X + brick.Width / 2 - 8, brick.Y + brick.Height / 2 - 8, 16, 16);
+                        // Картинка расширения платформы по центру (УВЕЛИЧЕНО до 24x24)
+                        g.DrawImage(Properties.Resources.bonus_paddle, brick.X + brick.Width / 2 - 12, brick.Y + brick.Height / 2 - 12, 24, 24);
                     }
                 }
             }
@@ -377,10 +393,20 @@ namespace kokurina_practic
             g.DrawString($"Очки: {score}", new Font("Impact", 14), Brushes.White, 10, 10);
             g.DrawString($"Жизни: {lives}", new Font("Impact", 14), Brushes.White, screenWidth - 120, 10);
 
+            // Показываем игроку, сколько еще действует бонус
             if (widenTicks > 0)
             {
                 int secondsLeft = widenTicks / 60;
-                g.DrawString($"Супер-платформа: {secondsLeft}с", new Font("Impact", 12), Brushes.Lime, screenWidth / 2 - 80, 40);
+                string text = $"Супер-платформа: {secondsLeft}с";
+                Font font = new Font("Impact", 16, FontStyle.Bold); // Чуть увеличили шрифт
+
+                SizeF textSize = g.MeasureString(text, font);
+
+                float posX = screenWidth / 2 - textSize.Width / 2;
+                float posY = 35;
+
+                g.DrawString(text, font, Brushes.Black, posX + 2, posY + 2);
+                g.DrawString(text, font, Brushes.Lime, posX, posY);
             }
 
             if (lifeNotificationTicks > 0)
