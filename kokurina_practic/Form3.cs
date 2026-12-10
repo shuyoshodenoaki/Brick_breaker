@@ -21,17 +21,15 @@ namespace kokurina_practic
         private int currentDifficulty;
 
         // Переменные для временного бонуса
-        private int defaultPaddleWidth; // Запоминаем обычную ширину платформы
-        private int widenTicks = 0;     // Таймер действия бонуса (в тиках)
-
-        // ДОБАВЛЕНО: Таймер для всплывающего текста "+1 ЖИЗНЬ"
+        private int defaultPaddleWidth;
+        private int widenTicks = 0;
         private int lifeNotificationTicks = 0;
 
         private int screenWidth = 800;
         private int screenHeight = 600;
 
         public Form3() : this(1) { }
-       
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (gameTimer != null)
@@ -41,6 +39,7 @@ namespace kokurina_practic
             }
             base.OnFormClosing(e);
         }
+
         public Form3(int difficulty)
         {
             this.Text = "Brick Breaker";
@@ -75,11 +74,8 @@ namespace kokurina_practic
                 default: ballSpeed = 5.0f; paddleWidth = 100; lives = 3; break;
             }
 
-            // Запоминаем стандартную ширину для этой сложности
             defaultPaddleWidth = paddleWidth;
             widenTicks = 0;
-
-            // ДОБАВЛЕНО: Сбрасываем таймер уведомления
             lifeNotificationTicks = 0;
 
             score = 0;
@@ -153,19 +149,16 @@ namespace kokurina_practic
         {
             if (isGameOver) return;
 
-            // Логика отсчета времени для бонуса платформы
             if (widenTicks > 0)
             {
                 widenTicks--;
                 if (widenTicks <= 0)
                 {
-                    // Время вышло! Возвращаем платформу к обычному размеру
-                    paddle.X += (paddle.Width - defaultPaddleWidth) / 2; // Центрируем обратно
+                    paddle.X += (paddle.Width - defaultPaddleWidth) / 2;
                     paddle.Width = defaultPaddleWidth;
                 }
             }
 
-            // ДОБАВЛЕНО: Отсчет времени для надписи "+1 ЖИЗНЬ"
             if (lifeNotificationTicks > 0)
             {
                 lifeNotificationTicks--;
@@ -185,6 +178,8 @@ namespace kokurina_practic
                     isGameOver = true;
                     gameTimer.Stop();
                     MessageBox.Show($"Слабость. Попробуйте снова. \nВаш счет: {score}", "GAME OVER");
+
+                    // ВОЗВРАЩЕНО КАК БЫЛО:
                     Form1 form1 = new Form1();
                     form1.Show();
                     this.Close();
@@ -276,20 +271,16 @@ namespace kokurina_practic
                     if (bonuses[i].Type == 1)
                     {
                         lives++;
-
-                        // ДОБАВЛЕНО: Включаем показ текста "+1 ЖИЗНЬ" (120 тиков = ~2 секунды)
                         lifeNotificationTicks = 120;
                     }
                     else if (bonuses[i].Type == 2)
                     {
-                        // Теперь платформа становится шире на 80 пикселей
-                        // И мы ставим таймер на 300 тиков (примерно 5 секунд)
                         if (paddle.Width <= defaultPaddleWidth + 20)
                         {
                             paddle.Width = defaultPaddleWidth + 80;
-                            paddle.X -= 40; // Сдвигаем влево, чтобы осталась по центру
+                            paddle.X -= 40;
                         }
-                        widenTicks = 300; // Сбрасываем таймер (если поймали второй бонус)
+                        widenTicks = 300;
                     }
                     bonuses.RemoveAt(i);
                 }
@@ -305,6 +296,8 @@ namespace kokurina_practic
                 isGameOver = true;
                 gameTimer.Stop();
                 MessageBox.Show($"Братан ты крут) \nВаш счет: {score}", "ПОБЕДА!");
+
+                // ВОЗВРАЩЕНО КАК БЫЛО:
                 Form1 form1 = new Form1();
                 form1.Show();
                 this.Hide();
@@ -321,7 +314,6 @@ namespace kokurina_practic
             ball.SpeedX = startSpeed;
             ball.SpeedY = -startSpeed;
 
-            // Если игрок потерял жизнь, бонус расширения сбрасывается
             if (widenTicks > 0)
             {
                 widenTicks = 0;
@@ -338,6 +330,7 @@ namespace kokurina_practic
             g.DrawImage(Properties.Resources.paddle, paddle.X, paddle.Y, paddle.Width, paddle.Height);
             g.DrawImage(Properties.Resources.ball, ball.X, ball.Y, ball.Size, ball.Size);
 
+            // --- ОТРИСОВКА КИРПИЧЕЙ И БОНУСОВ ВНУТРИ НИХ ---
             foreach (var brick in bricks)
             {
                 Image brickImg = null;
@@ -355,50 +348,46 @@ namespace kokurina_practic
                 else
                     g.FillRectangle(Brushes.White, brick.X, brick.Y, brick.Width, brick.Height);
 
+                // Отрисовка текстуры бонуса ПРЯМО В КИРПИЧЕ
                 if (brick.BonusType > 0)
                 {
-                    Brush markerColor = brick.BonusType == 1 ? Brushes.Red : Brushes.Lime;
-                    g.FillEllipse(markerColor, brick.X + brick.Width / 2 - 5, brick.Y + brick.Height / 2 - 5, 10, 10);
+                    if (brick.BonusType == 1)
+                    {
+                        // Картинка жизни по центру кирпича
+                        g.DrawImage(Properties.Resources.bonus_life, brick.X + brick.Width / 2 - 8, brick.Y + brick.Height / 2 - 8, 16, 16);
+                    }
+                    else if (brick.BonusType == 2)
+                    {
+                        // Картинка расширения платформы по центру
+                        g.DrawImage(Properties.Resources.bonus_paddle, brick.X + brick.Width / 2 - 8, brick.Y + brick.Height / 2 - 8, 16, 16);
+                    }
                 }
             }
 
+            // --- ОТРИСОВКА ПАДАЮЩИХ БОНУСОВ ---
             foreach (var bonus in bonuses)
             {
-                /* ====================================================================
-                   КОД ДЛЯ БУДУЩИХ ТЕКСТУРОК БОНУСОВ 
-                   
-                   if (bonus.Type == 1)
-                       g.DrawImage(Properties.Resources.bonus_life, bonus.X, bonus.Y, bonus.Size, bonus.Size);
-                   else if (bonus.Type == 2)
-                       g.DrawImage(Properties.Resources.bonus_paddle, bonus.X, bonus.Y, bonus.Size, bonus.Size);
-                       
-                   ==================================================================== */
-
                 if (bonus.Type == 1)
                     g.DrawImage(Properties.Resources.bonus_life, bonus.X, bonus.Y, bonus.Size, bonus.Size);
                 else if (bonus.Type == 2)
-                    g.FillEllipse(Brushes.Lime, bonus.X, bonus.Y, bonus.Size, bonus.Size);
+                    g.DrawImage(Properties.Resources.bonus_paddle, bonus.X, bonus.Y, bonus.Size, bonus.Size);
             }
 
             // Интерфейс
             g.DrawString($"Очки: {score}", new Font("Impact", 14), Brushes.White, 10, 10);
             g.DrawString($"Жизни: {lives}", new Font("Impact", 14), Brushes.White, screenWidth - 120, 10);
 
-            // Показываем игроку, сколько еще действует бонус
             if (widenTicks > 0)
             {
                 int secondsLeft = widenTicks / 60;
                 g.DrawString($"Супер-платформа: {secondsLeft}с", new Font("Impact", 12), Brushes.Lime, screenWidth / 2 - 80, 40);
             }
 
-            //Отрисовка надписи "+1 ЖИЗНЬ" по центру экрана
             if (lifeNotificationTicks > 0)
             {
-                // Делаем так, чтобы текст немного пульсировал (менял размер)
                 float scale = 1.0f + (float)Math.Sin(lifeNotificationTicks * 0.2f) * 0.2f;
                 Font lifeFont = new Font("Impact", 24 * scale, FontStyle.Bold);
 
-                // Рисуем черную тень (чтобы читалось на фоне), а сверху красный текст
                 g.DrawString("+1 ЖИЗНЬ!", lifeFont, Brushes.Black, screenWidth / 2 - 70 + 2, screenHeight / 2 - 20 + 2);
                 g.DrawString("+1 ЖИЗНЬ!", lifeFont, Brushes.Red, screenWidth / 2 - 70, screenHeight / 2 - 20);
             }
@@ -416,12 +405,11 @@ namespace kokurina_practic
 
             if (e.KeyCode == Keys.Escape)
             {
-
+                
                 if (gameTimer != null) gameTimer.Stop();
                 this.Close();
                 Form1 form1 = new Form1();
                 form1.Show();
-                
             }
         }
 
