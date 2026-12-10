@@ -7,6 +7,7 @@ namespace kokurina_practic
 {
     public partial class Form3 : Form
     {
+        private System.Media.SoundPlayer gamePlayer;
         private Timer gameTimer;
         private Paddle paddle;
         private Ball ball;
@@ -37,6 +38,14 @@ namespace kokurina_practic
                 gameTimer.Stop();
                 gameTimer.Dispose();
             }
+
+            // Останавливаем музыку игры при закрытии
+            if (gamePlayer != null)
+            {
+                gamePlayer.Stop();
+                gamePlayer.Dispose();
+            }
+
             base.OnFormClosing(e);
         }
 
@@ -52,6 +61,9 @@ namespace kokurina_practic
             //Фон
             this.BackgroundImage = Properties.Resources.bg;
             this.BackgroundImageLayout = ImageLayout.Stretch;
+            // Включаем музыку игры
+            gamePlayer = new System.Media.SoundPlayer(Properties.Resources.music_game);
+            gamePlayer.PlayLooping();
 
             this.KeyDown += Form3_KeyDown;
             this.KeyUp += Form3_KeyUp;
@@ -59,6 +71,7 @@ namespace kokurina_practic
             currentDifficulty = difficulty;
             InitGame();
         }
+        
 
         private void InitGame()
         {
@@ -396,7 +409,7 @@ namespace kokurina_practic
             // Показываем игроку, сколько еще действует бонус
             if (widenTicks > 0)
             {
-                int secondsLeft = widenTicks / 60;
+                int secondsLeft = (widenTicks + 59) / 60;
                 string text = $"Супер-платформа: {secondsLeft}с";
                 Font font = new Font("Impact", 16, FontStyle.Bold); // Чуть увеличили шрифт
 

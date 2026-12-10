@@ -8,13 +8,21 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+
 namespace kokurina_practic
 {
+    
     public partial class Form1 : Form
+
     {
+        private System.Media.SoundPlayer menuPlayer;
         public Form1()
         {
             InitializeComponent();
+
+            // Включаем музыку меню
+            menuPlayer = new System.Media.SoundPlayer(Properties.Resources.music_menu);
+            menuPlayer.PlayLooping(); // PlayLooping означает, что музыка будет играть по кругу
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -43,9 +51,12 @@ namespace kokurina_practic
 
         private void button3_Click(object sender, EventArgs e)
         {
+            menuPlayer.Stop(); // <--- Останавливаем музыку меню
             Form2 form2 = new Form2();
             form2.Show();
             Hide();
+            // Когда игра закрылась и мы вернулись в меню - включаем музыку обратно
+            menuPlayer.PlayLooping();
         }
     }
 }
