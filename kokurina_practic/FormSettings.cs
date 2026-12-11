@@ -12,10 +12,24 @@ namespace kokurina_practic
             InitializeComponent();
             selectedDifficulty = difficulty;
 
-            // Ставим стандартные значения ползунков
-            trackBarSpeed.Value = 7;
-            trackBarWidth.Value = 100;
+            // НАСТРАИВАЕМ ПОЛЗУНКИ В ЗАВИСИМОСТИ ОТ СЛОЖНОСТИ
+            switch (selectedDifficulty)
+            {
+                case 0: // Нуб
+                    trackBarSpeed.Value = 9;    // Медленная скорость
+                    trackBarWidth.Value = 140;  // Широкая платформа
+                    break;
+                case 1: // Нормис
+                    trackBarSpeed.Value = 7;    // Средняя скорость
+                    trackBarWidth.Value = 100;  // Средняя платформа
+                    break;
+                case 2: // Про
+                    trackBarSpeed.Value = 12;   // Быстрая скорость
+                    trackBarWidth.Value = 60;   // Узкая платформа
+                    break;
+            }
 
+            // Обновляем текст на метках
             lblSpeed.Text = $"Скорость: {trackBarSpeed.Value}";
             lblWidth.Text = $"Ширина: {trackBarWidth.Value}";
 
@@ -28,15 +42,14 @@ namespace kokurina_practic
             trackBarWidth.Scroll += (s, ev) => lblWidth.Text = $"Ширина: {trackBarWidth.Value}";
         }
 
-
         private void FormSettings_Load(object sender, EventArgs e)
         {
-            
+            // Пустой метод для дизайнера
         }
 
         private void btnPlay_Click(object sender, EventArgs e)
         {
-            // Запускаем игру
+            // Запускаем игру с настройками, которые сейчас стоят на ползунках
             Form3 game = new Form3(selectedDifficulty, trackBarSpeed.Value, trackBarWidth.Value);
             game.Show();
             this.Close();

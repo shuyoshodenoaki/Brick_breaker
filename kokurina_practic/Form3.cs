@@ -31,6 +31,7 @@ namespace kokurina_practic
         // Переменные для кастомных настроек
         private float customSpeed;
         private int customWidth;
+        private bool isPaused = false; // Переменная для паузы
 
         public Form3() : this(1) { }
 
@@ -76,9 +77,10 @@ namespace kokurina_practic
             int paddleWidth;
             int bonusChance;
 
+            //настройки сложностей
             switch (currentDifficulty)
             {
-                case 0: ballSpeed = 3.5f; paddleWidth = 140; lives = 5; bonusChance = 50; break;
+                case 0: ballSpeed = 9f; paddleWidth = 140; lives = 5; bonusChance = 50; break;
                 case 1: ballSpeed = 7.0f; paddleWidth = 100; lives = 3; bonusChance = 25; break;
                 case 2: ballSpeed = 12.0f; paddleWidth = 60; lives = 1; bonusChance = 10; break;
                 default: ballSpeed = 5.0f; paddleWidth = 100; lives = 3; bonusChance = 25; break;
@@ -160,7 +162,7 @@ namespace kokurina_practic
 
         private void GameLoop(object sender, EventArgs e)
         {
-            if (isGameOver) return;
+            if (isGameOver || isPaused) return;
 
             if (widenTicks > 0)
             {
@@ -375,6 +377,27 @@ namespace kokurina_practic
             string diffText = currentDifficulty == 0 ? "Нуб" : (currentDifficulty == 1 ? "Нормис" : "Про");
             g.DrawString($"Режим: {diffText}", new Font("Impact", 12), Brushes.LightGray, screenWidth / 2 - 40, 10);
             g.DrawString("Нажмите Esc для выхода в меню", new Font("Impact", 10), Brushes.Gray, 10, screenHeight - 25);
+            // Отрисовка паузы
+            if (isPaused)
+            {
+                // Затемнение экрана
+                using (Brush overlay = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
+                {
+                    g.FillRectangle(overlay, 0, 0, screenWidth, screenHeight);
+                }
+
+                // Текст
+                Font pauseFont = new Font("Impact", 36, FontStyle.Bold);
+                Font infoFont = new Font("Impact", 20, FontStyle.Regular);
+
+                // Заголовок ПАУЗА
+                g.DrawString("ПАУЗА", pauseFont, Brushes.White, screenWidth / 2 - 70, screenHeight / 2 - 100);
+
+                // Подсказки
+                g.DrawString("Нажмите Esc, чтобы продолжить", infoFont, Brushes.LightGray, screenWidth / 2 - 150, screenHeight / 2 - 20);
+                g.DrawString("Нажмите 1, чтобы выйти в меню", infoFont, Brushes.Lime, screenWidth / 2 - 150, screenHeight / 2 + 20);
+                g.DrawString("Нажмите 2, чтобы закрыть игру", infoFont, Brushes.Red, screenWidth / 2 - 150, screenHeight / 2 + 60);
+            }
         }
 
         private void Form3_KeyDown(object sender, KeyEventArgs e)
@@ -382,13 +405,31 @@ namespace kokurina_practic
             if (e.KeyCode == Keys.Left || e.KeyCode == Keys.A) paddle.MoveLeft = true;
             if (e.KeyCode == Keys.Right || e.KeyCode == Keys.D) paddle.MoveRight = true;
 
+            // Обработка ескейп
             if (e.KeyCode == Keys.Escape)
             {
-                if (gameTimer != null) gameTimer.Stop();
-                MusicManager.PlayMenuMusic(); // Возвращаем музыку меню
-                this.Close();
-                Form1 form1 = new Form1();
-                form1.Show();
+                isPaused = !isPaused; // Переключаем состояние
+                Invalidate(); // Перерисовываем экран, чтобы показать/скрыть меню паузы
+            }
+
+            // Если игра на паузе, обрабатываем кнопки выхода
+            if (isPaused)
+            {
+                // Кнопка 1 (Выход в меню)
+                if (e.KeyCode == Keys.D1 || e.KeyCode == Keys.NumPad1)
+                {
+                    if (gameTimer != null) gameTimer.Stop();
+                    MusicManager.PlayMenuMusic();
+                    this.Close();
+                    Form1 form1 = new Form1();
+                    form1.Show();
+                }
+
+                // Кнопка 2 (Полный выход из игры)
+                if (e.KeyCode == Keys.D2 || e.KeyCode == Keys.NumPad2)
+                {
+                    Environment.Exit(0); // Жесткое закрытие программы
+                }
             }
         }
 
