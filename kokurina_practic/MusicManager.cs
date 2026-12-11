@@ -41,6 +41,7 @@ namespace kokurina_practic
                 }
 
                 player.URL = tempPath;
+                player.settings.volume = 15;
                 player.settings.setMode("loop", true); // Бесконечный цикл
                 player.controls.play();
 
