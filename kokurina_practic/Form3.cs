@@ -55,7 +55,7 @@ namespace kokurina_practic
             this.KeyUp += Form3_KeyUp;
 
             currentDifficulty = difficulty;
-            currentLevel = level; // Устанавливаем выбранный уровень
+            currentLevel = level;
             customSpeed = speed;
             customWidth = width;
 
@@ -229,6 +229,10 @@ namespace kokurina_practic
                 {
                     isGameOver = true;
                     gameTimer.Stop();
+
+                    // ОСТАНАВЛИВАЕМ МУЗЫКУ ИГРЫ
+                    MusicManager.StopMusic();
+
                     SoundManager.PlaySound(SoundManager.GameOver);
 
                     this.Hide();
@@ -339,6 +343,10 @@ namespace kokurina_practic
             {
                 isGameOver = true;
                 gameTimer.Stop();
+
+                // ОСТАНАВЛИВАЕМ МУЗЫКУ ИГРЫ
+                MusicManager.StopMusic();
+
                 SoundManager.PlaySound(SoundManager.Win);
 
                 this.Hide();
@@ -471,6 +479,7 @@ namespace kokurina_practic
                 if (e.KeyCode == Keys.D1 || e.KeyCode == Keys.NumPad1)
                 {
                     if (gameTimer != null) gameTimer.Stop();
+                    MusicManager.StopMusic(); // Тут тоже глушим музыку игры
                     MusicManager.PlayMenuMusic();
                     this.Close();
                     Form1 form1 = new Form1();

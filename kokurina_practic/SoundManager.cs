@@ -1,12 +1,13 @@
 ﻿using System;
+using System.IO;
 using System.Media;
-using kokurina_practic.Properties; // Важно: подключаем пространство имен с ресурсами
+using kokurina_practic.Properties;
 
 namespace kokurina_practic
 {
     public static class SoundManager
     {
-        // Переменные для звуков (они должны быть ВНУТРИ класса)
+        
         public static SoundPlayer PaddleHit = new SoundPlayer(Resources.sfx_paddle);
         public static SoundPlayer BrickHit = new SoundPlayer(Resources.sfx_hit_brick);
         public static SoundPlayer BrickBreak = new SoundPlayer(Resources.sfx_break_brick);
@@ -15,13 +16,14 @@ namespace kokurina_practic
         public static SoundPlayer Win = new SoundPlayer(Resources.sfx_win);
         public static SoundPlayer GameOver = new SoundPlayer(Resources.sfx_gameover);
 
-        // Метод для воспроизведения
         public static void PlaySound(SoundPlayer sound)
         {
-            if (sound != null)
-            {
-                sound.Play();
-            }
+            if (sound == null) return;
+            Stream source = sound.Stream;
+            if (source == null) return;
+            if (source.CanSeek) source.Position = 0;
+            var oneShot = new SoundPlayer(source);
+            oneShot.Play();
         }
     }
 }

@@ -93,6 +93,7 @@
             this.Controls.Add(this.btnLevel1);
             this.Controls.Add(this.pictureBox1);
             this.Name = "FormLevelSelect";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "FormLevelSelect";
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);

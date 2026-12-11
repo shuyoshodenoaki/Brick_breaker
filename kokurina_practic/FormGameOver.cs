@@ -46,7 +46,7 @@ namespace kokurina_practic
             // Кнопка в меню
             Button btnMenu = new Button();
             btnMenu.Text = "В ГЛАВНОЕ МЕНЮ";
-            btnMenu.Font = new Font("Impact", 16, FontStyle.Bold);
+            btnMenu.Font = new Font("Impact", 16, FontStyle.Regular);
             btnMenu.Size = new Size(250, 50);
             btnMenu.Location = new Point((this.Width - 250) / 2, 200);
             btnMenu.BackColor = isWin ? Color.DarkGreen : Color.DarkRed;
