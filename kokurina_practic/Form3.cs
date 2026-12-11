@@ -419,7 +419,7 @@ namespace kokurina_practic
             g.DrawString($"Жизни: {lives}", new Font("Impact", 14), Brushes.White, screenWidth - 120, 10);
 
             // Выводим выбранный уровень
-            g.DrawString($"Уровень: {currentLevel}", new Font("Impact", 14), Brushes.Orange, screenWidth - 120, 35);
+            g.DrawString($"Уровень: {currentLevel}", new Font("Impact", 14), Brushes.Gray, screenWidth - 120, screenHeight - 30);
 
             if (widenTicks > 0)
             {
@@ -444,7 +444,7 @@ namespace kokurina_practic
 
             string diffText = currentDifficulty == 0 ? "Нуб" : (currentDifficulty == 1 ? "Нормис" : "Про");
             g.DrawString($"Режим: {diffText}", new Font("Impact", 12), Brushes.LightGray, screenWidth / 2 - 40, 10);
-            g.DrawString("Нажмите Esc для паузы", new Font("Impact", 10), Brushes.Gray, 10, screenHeight - 25);
+            g.DrawString("Нажмите Esc для паузы", new Font("Impact", 14), Brushes.Gray, 10, screenHeight - 25);
 
             if (isPaused)
             {
