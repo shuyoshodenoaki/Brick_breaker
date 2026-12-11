@@ -10,38 +10,34 @@ namespace kokurina_practic
             InitializeComponent();
         }
 
+        // ВОТ ЭТИ ДВА МЕТОДА НУЖНЫ ДИЗАЙНЕРУ (ошибки пропадут)
         private void Form2_Load(object sender, EventArgs e) { }
         private void pictureBox1_Click(object sender, EventArgs e) { }
 
-        // Нуб
-        private void button2_Click(object sender, EventArgs e)
+        private void button2_Click(object sender, EventArgs e) // Нуб
         {
-            FormSettings settings = new FormSettings(0); // 0 - Нуб
-            settings.Show();
-            this.Close(); // Закрываем текущую форму
-        }
-
-        // Назад в меню
-        private void button4_Click(object sender, EventArgs e)
-        {
-            Form1 form1 = new Form1();
-            form1.Show();
+            FormLevelSelect levelSelect = new FormLevelSelect(0);
+            levelSelect.Show();
             this.Close();
         }
 
-        // Нормис
-        private void button1_Click(object sender, EventArgs e)
+        private void button1_Click(object sender, EventArgs e) // Нормис
         {
-            FormSettings settings = new FormSettings(1); // 1 - Нормис
-            settings.Show();
+            FormLevelSelect levelSelect = new FormLevelSelect(1);
+            levelSelect.Show();
             this.Close();
         }
 
-        // Про
-        private void button3_Click(object sender, EventArgs e)
+        private void button3_Click(object sender, EventArgs e) // Про
         {
-            FormSettings settings = new FormSettings(2); // 2 - Про
-            settings.Show();
+            FormLevelSelect levelSelect = new FormLevelSelect(2);
+            levelSelect.Show();
+            this.Close();
+        }
+
+        private void button4_Click(object sender, EventArgs e) // Назад в меню
+        {
+            new Form1().Show();
             this.Close();
         }
     }
