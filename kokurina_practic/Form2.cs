@@ -1,11 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace kokurina_practic
@@ -17,43 +10,39 @@ namespace kokurina_practic
             InitializeComponent();
         }
 
-        private void Form2_Load(object sender, EventArgs e)
-        {
-            
+        private void Form2_Load(object sender, EventArgs e) { }
+        private void pictureBox1_Click(object sender, EventArgs e) { }
 
-        }
-
-        private void pictureBox1_Click(object sender, EventArgs e)
-        {
-
-        }
-
+        // Нуб
         private void button2_Click(object sender, EventArgs e)
         {
-            Form3 form3 = new Form3(0);
-            form3.Show();
-            this.Hide();
+            FormSettings settings = new FormSettings(0); // 0 - Нуб
+            settings.Show();
+            this.Close(); // Закрываем текущую форму
         }
 
+        // Назад в меню
         private void button4_Click(object sender, EventArgs e)
         {
             Form1 form1 = new Form1();
             form1.Show();
-            this.Hide();
+            this.Close();
         }
 
+        // Нормис
         private void button1_Click(object sender, EventArgs e)
         {
-            Form3 form3 = new Form3(1);
-            form3.Show();
-            this.Hide();
+            FormSettings settings = new FormSettings(1); // 1 - Нормис
+            settings.Show();
+            this.Close();
         }
 
+        // Про
         private void button3_Click(object sender, EventArgs e)
         {
-            Form3 form3 = new Form3(2);
-            form3.Show();
-            this.Hide();
+            FormSettings settings = new FormSettings(2); // 2 - Про
+            settings.Show();
+            this.Close();
         }
     }
 }

@@ -7,7 +7,6 @@ namespace kokurina_practic
 {
     public partial class Form3 : Form
     {
-        private System.Media.SoundPlayer gamePlayer;
         private Timer gameTimer;
         private Paddle paddle;
         private Ball ball;
@@ -29,27 +28,14 @@ namespace kokurina_practic
         private int screenWidth = 800;
         private int screenHeight = 600;
 
+        // Переменные для кастомных настроек
+        private float customSpeed;
+        private int customWidth;
+
         public Form3() : this(1) { }
 
-        protected override void OnFormClosing(FormClosingEventArgs e)
-        {
-            if (gameTimer != null)
-            {
-                gameTimer.Stop();
-                gameTimer.Dispose();
-            }
-
-            // Останавливаем музыку игры при закрытии
-            if (gamePlayer != null)
-            {
-                gamePlayer.Stop();
-                gamePlayer.Dispose();
-            }
-
-            base.OnFormClosing(e);
-        }
-
-        public Form3(int difficulty)
+        // Обновленный конструктор
+        public Form3(int difficulty, float speed = 0, int width = 0)
         {
             this.Text = "Brick Breaker";
             this.ClientSize = new Size(screenWidth, screenHeight);
@@ -58,40 +44,49 @@ namespace kokurina_practic
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
 
-            //Фон
             this.BackgroundImage = Properties.Resources.bg;
             this.BackgroundImageLayout = ImageLayout.Stretch;
-            // Включаем музыку игры
-            gamePlayer = new System.Media.SoundPlayer(Properties.Resources.music_game);
-            gamePlayer.PlayLooping();
+
+            // Включаем музыку игры (менеджер переключит трек)
+            MusicManager.PlayGameMusic();
 
             this.KeyDown += Form3_KeyDown;
             this.KeyUp += Form3_KeyUp;
 
             currentDifficulty = difficulty;
+            customSpeed = speed;
+            customWidth = width;
+
             InitGame();
         }
-        
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (gameTimer != null)
+            {
+                gameTimer.Stop();
+                gameTimer.Dispose();
+            }
+            base.OnFormClosing(e);
+        }
 
         private void InitGame()
         {
             float ballSpeed;
             int paddleWidth;
-
-            
-            int bonusChance; // ДОБАВЛЕНО: шанс выпадения бонуса
+            int bonusChance;
 
             switch (currentDifficulty)
             {
-                // На легком - 50% шанс (много бонусов)
                 case 0: ballSpeed = 3.5f; paddleWidth = 140; lives = 5; bonusChance = 50; break;
-                // На среднем - 25%
                 case 1: ballSpeed = 7.0f; paddleWidth = 100; lives = 3; bonusChance = 25; break;
-                // На сложном - всего 10% (бонусы редкость)
                 case 2: ballSpeed = 12.0f; paddleWidth = 60; lives = 1; bonusChance = 10; break;
-
                 default: ballSpeed = 5.0f; paddleWidth = 100; lives = 3; bonusChance = 25; break;
             }
+
+            // ПРИМЕНЯЕМ КАСТОМНЫЕ НАСТРОЙКИ ИЗ FORMSETTINGS
+            if (customSpeed > 0) ballSpeed = customSpeed;
+            if (customWidth > 0) paddleWidth = customWidth;
 
             defaultPaddleWidth = paddleWidth;
             widenTicks = 0;
@@ -105,6 +100,7 @@ namespace kokurina_practic
             bricks = new List<Brick>();
             bonuses = new List<Bonus>();
 
+            // ... (дальше твой код генерации кирпичей без изменений) ...
             int rows = 5;
             int cols = 10;
             int brickWidth = 70;
@@ -118,11 +114,7 @@ namespace kokurina_practic
                 for (int c = 0; c < cols; c++)
                 {
                     int health = 1;
-
-                    if (currentDifficulty == 0)
-                    {
-                        health = (r == 0) ? 2 : 1;
-                    }
+                    if (currentDifficulty == 0) health = (r == 0) ? 2 : 1;
                     else if (currentDifficulty == 1)
                     {
                         if (r == 0) health = 3;
@@ -136,7 +128,6 @@ namespace kokurina_practic
                         else health = 1;
                     }
 
-                    // 3 взрывных блока (красных) на среднем и сложном уровнях
                     if (currentDifficulty > 0)
                     {
                         if (r == 1 && c == 2) health = -1;
@@ -148,21 +139,13 @@ namespace kokurina_practic
                                                offsetY + r * (brickHeight + padding),
                                                brickWidth, brickHeight, health);
 
-                    // Используем переменную bonusChance вместо фиксированного числа
                     if (health > 0 && random.Next(100) < bonusChance)
                     {
-                        // ДОБАВЛЕНО: На легком уровне (0) с шансом 70% будет падать расширение платформы,
-                        // а не жизнь. На остальных уровнях шанс 50/50.
                         if (currentDifficulty == 0 && random.Next(100) < 70)
-                        {
-                            newBrick.BonusType = 2; // 2 - это расширение платформы
-                        }
+                            newBrick.BonusType = 2;
                         else
-                        {
-                            newBrick.BonusType = random.Next(1, 3); // 1 или 2
-                        }
+                            newBrick.BonusType = random.Next(1, 3);
                     }
-
                     bricks.Add(newBrick);
                 }
             }
@@ -172,6 +155,8 @@ namespace kokurina_practic
             gameTimer.Tick += GameLoop;
             gameTimer.Start();
         }
+
+        // ... Твой метод GameLoop (без изменений) ...
 
         private void GameLoop(object sender, EventArgs e)
         {
@@ -187,18 +172,13 @@ namespace kokurina_practic
                 }
             }
 
-            if (lifeNotificationTicks > 0)
-            {
-                lifeNotificationTicks--;
-            }
+            if (lifeNotificationTicks > 0) lifeNotificationTicks--;
 
             paddle.Update(screenWidth);
             ball.Update();
 
             if (ball.X <= 0 || ball.X + ball.Size >= screenWidth) ball.SpeedX *= -1;
             if (ball.Y <= 0) ball.SpeedY *= -1;
-
-            //Проигрыш
 
             if (ball.Y > screenHeight)
             {
@@ -209,7 +189,7 @@ namespace kokurina_practic
                     gameTimer.Stop();
                     MessageBox.Show($"Слабость. Удали игру. \nВаш счет: {score}", "GAME OVER");
 
-                    // ВОЗВРАЩЕНО КАК БЫЛО:
+                    MusicManager.PlayMenuMusic(); // ВОЗВРАЩАЕМ МУЗЫКУ МЕНЮ
                     Form1 form1 = new Form1();
                     form1.Show();
                     this.Close();
@@ -236,7 +216,6 @@ namespace kokurina_practic
             for (int i = bricks.Count - 1; i >= 0; i--)
             {
                 Rectangle brickRect = new Rectangle(bricks[i].X, bricks[i].Y, bricks[i].Width, bricks[i].Height);
-
                 if (brickRect.IntersectsWith(ballRect))
                 {
                     if (ball.X + ball.Size - ball.SpeedX < brickRect.Left || ball.X - ball.SpeedX > brickRect.Right)
@@ -244,26 +223,15 @@ namespace kokurina_practic
                     else
                         ball.SpeedY *= -1;
 
-                    // ЛОГИКА ВЗРЫВНОГО БЛОКА
                     if (bricks[i].Health == -1)
                     {
-                        Rectangle explosionArea = new Rectangle(
-                            bricks[i].X - bricks[i].Width,
-                            bricks[i].Y - bricks[i].Height,
-                            bricks[i].Width * 3,
-                            bricks[i].Height * 3
-                        );
-
+                        Rectangle explosionArea = new Rectangle(bricks[i].X - bricks[i].Width, bricks[i].Y - bricks[i].Height, bricks[i].Width * 3, bricks[i].Height * 3);
                         for (int j = bricks.Count - 1; j >= 0; j--)
                         {
                             Rectangle otherBrickRect = new Rectangle(bricks[j].X, bricks[j].Y, bricks[j].Width, bricks[j].Height);
-
                             if (explosionArea.IntersectsWith(otherBrickRect))
                             {
-                                if (bricks[j].BonusType > 0)
-                                {
-                                    bonuses.Add(new Bonus(bricks[j].X + bricks[j].Width / 2 - 12, bricks[j].Y, bricks[j].BonusType));
-                                }
+                                if (bricks[j].BonusType > 0) bonuses.Add(new Bonus(bricks[j].X + bricks[j].Width / 2 - 12, bricks[j].Y, bricks[j].BonusType));
                                 bricks.RemoveAt(j);
                                 score += 5;
                             }
@@ -274,15 +242,10 @@ namespace kokurina_practic
                     {
                         bricks[i].Health--;
                         score += 5;
-
                         if (bricks[i].Health <= 0)
                         {
                             score += 10;
-
-                            if (bricks[i].BonusType > 0)
-                            {
-                                bonuses.Add(new Bonus(bricks[i].X + bricks[i].Width / 2 - 12, bricks[i].Y, bricks[i].BonusType));
-                            }
+                            if (bricks[i].BonusType > 0) bonuses.Add(new Bonus(bricks[i].X + bricks[i].Width / 2 - 12, bricks[i].Y, bricks[i].BonusType));
                             bricks.RemoveAt(i);
                         }
                     }
@@ -290,7 +253,6 @@ namespace kokurina_practic
                 }
             }
 
-            // Логика падения и поимки бонусов
             for (int i = bonuses.Count - 1; i >= 0; i--)
             {
                 bonuses[i].Update();
@@ -314,22 +276,19 @@ namespace kokurina_practic
                     }
                     bonuses.RemoveAt(i);
                 }
-                else if (bonuses[i].Y > screenHeight)
-                {
-                    bonuses.RemoveAt(i);
-                }
+                else if (bonuses[i].Y > screenHeight) bonuses.RemoveAt(i);
             }
 
-            //Победа
             if (bricks.Count == 0)
             {
                 isGameOver = true;
                 gameTimer.Stop();
                 MessageBox.Show($"Братан ты крут) \nВаш счет: {score}", "ПОБЕДА!");
 
+                MusicManager.PlayMenuMusic(); // ВОЗВРАЩАЕМ МУЗЫКУ МЕНЮ
                 Form1 form1 = new Form1();
                 form1.Show();
-                this.Hide();
+                this.Close();
             }
 
             Invalidate();
@@ -338,6 +297,8 @@ namespace kokurina_practic
         private void ResetBall()
         {
             float startSpeed = (currentDifficulty == 0) ? 3.5f : (currentDifficulty == 2) ? 7.0f : 5.0f;
+            if (customSpeed > 0) startSpeed = customSpeed; // Учитываем кастомную скорость при респавне
+
             ball.X = screenWidth / 2;
             ball.Y = screenHeight / 2;
             ball.SpeedX = startSpeed;
@@ -351,6 +312,7 @@ namespace kokurina_practic
             }
         }
 
+        // ... Твой метод OnPaint (без изменений) ...
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -359,11 +321,9 @@ namespace kokurina_practic
             g.DrawImage(Properties.Resources.paddle, paddle.X, paddle.Y, paddle.Width, paddle.Height);
             g.DrawImage(Properties.Resources.ball, ball.X, ball.Y, ball.Size, ball.Size);
 
-            // --- ОТРИСОВКА КИРПИЧЕЙ И БОНУСОВ ВНУТРИ НИХ ---
             foreach (var brick in bricks)
             {
                 Image brickImg = null;
-
                 switch (brick.Health)
                 {
                     case 3: brickImg = Properties.Resources.bricks1; break;
@@ -372,49 +332,31 @@ namespace kokurina_practic
                     case -1: brickImg = Properties.Resources.bricks4; break;
                 }
 
-                if (brickImg != null)
-                    g.DrawImage(brickImg, brick.X, brick.Y, brick.Width, brick.Height);
-                else
-                    g.FillRectangle(Brushes.White, brick.X, brick.Y, brick.Width, brick.Height);
+                if (brickImg != null) g.DrawImage(brickImg, brick.X, brick.Y, brick.Width, brick.Height);
+                else g.FillRectangle(Brushes.White, brick.X, brick.Y, brick.Width, brick.Height);
 
-                // Отрисовка текстуры бонуса ПРЯМО В КИРПИЧЕ
                 if (brick.BonusType > 0)
                 {
-                    if (brick.BonusType == 1)
-                    {
-                        // Картинка жизни по центру кирпича (УВЕЛИЧЕНО до 24x24)
-                        g.DrawImage(Properties.Resources.bonus_life, brick.X + brick.Width / 2 - 12, brick.Y + brick.Height / 2 - 12, 24, 24);
-                    }
-                    else if (brick.BonusType == 2)
-                    {
-                        // Картинка расширения платформы по центру (УВЕЛИЧЕНО до 24x24)
-                        g.DrawImage(Properties.Resources.bonus_paddle, brick.X + brick.Width / 2 - 12, brick.Y + brick.Height / 2 - 12, 24, 24);
-                    }
+                    if (brick.BonusType == 1) g.DrawImage(Properties.Resources.bonus_life, brick.X + brick.Width / 2 - 12, brick.Y + brick.Height / 2 - 12, 24, 24);
+                    else if (brick.BonusType == 2) g.DrawImage(Properties.Resources.bonus_paddle, brick.X + brick.Width / 2 - 12, brick.Y + brick.Height / 2 - 12, 24, 24);
                 }
             }
 
-            // --- ОТРИСОВКА ПАДАЮЩИХ БОНУСОВ ---
             foreach (var bonus in bonuses)
             {
-                if (bonus.Type == 1)
-                    g.DrawImage(Properties.Resources.bonus_life, bonus.X, bonus.Y, bonus.Size, bonus.Size);
-                else if (bonus.Type == 2)
-                    g.DrawImage(Properties.Resources.bonus_paddle, bonus.X, bonus.Y, bonus.Size, bonus.Size);
+                if (bonus.Type == 1) g.DrawImage(Properties.Resources.bonus_life, bonus.X, bonus.Y, bonus.Size, bonus.Size);
+                else if (bonus.Type == 2) g.DrawImage(Properties.Resources.bonus_paddle, bonus.X, bonus.Y, bonus.Size, bonus.Size);
             }
 
-            // Интерфейс
             g.DrawString($"Очки: {score}", new Font("Impact", 14), Brushes.White, 10, 10);
             g.DrawString($"Жизни: {lives}", new Font("Impact", 14), Brushes.White, screenWidth - 120, 10);
 
-            // Показываем игроку, сколько еще действует бонус
             if (widenTicks > 0)
             {
                 int secondsLeft = (widenTicks + 59) / 60;
                 string text = $"Супер-платформа: {secondsLeft}с";
-                Font font = new Font("Impact", 16, FontStyle.Bold); // Чуть увеличили шрифт
-
+                Font font = new Font("Impact", 16, FontStyle.Bold);
                 SizeF textSize = g.MeasureString(text, font);
-
                 float posX = screenWidth / 2 - textSize.Width / 2;
                 float posY = 35;
 
@@ -426,14 +368,12 @@ namespace kokurina_practic
             {
                 float scale = 1.0f + (float)Math.Sin(lifeNotificationTicks * 0.2f) * 0.2f;
                 Font lifeFont = new Font("Impact", 24 * scale, FontStyle.Bold);
-
                 g.DrawString("+1 ЖИЗНЬ!", lifeFont, Brushes.Black, screenWidth / 2 - 70 + 2, screenHeight / 2 - 20 + 2);
                 g.DrawString("+1 ЖИЗНЬ!", lifeFont, Brushes.Red, screenWidth / 2 - 70, screenHeight / 2 - 20);
             }
 
             string diffText = currentDifficulty == 0 ? "Нуб" : (currentDifficulty == 1 ? "Нормис" : "Про");
             g.DrawString($"Режим: {diffText}", new Font("Impact", 12), Brushes.LightGray, screenWidth / 2 - 40, 10);
-
             g.DrawString("Нажмите Esc для выхода в меню", new Font("Impact", 10), Brushes.Gray, 10, screenHeight - 25);
         }
 
@@ -444,8 +384,8 @@ namespace kokurina_practic
 
             if (e.KeyCode == Keys.Escape)
             {
-                
                 if (gameTimer != null) gameTimer.Stop();
+                MusicManager.PlayMenuMusic(); // Возвращаем музыку меню
                 this.Close();
                 Form1 form1 = new Form1();
                 form1.Show();

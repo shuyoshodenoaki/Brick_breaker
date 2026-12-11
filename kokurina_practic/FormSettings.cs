@@ -16,5 +16,10 @@ namespace kokurina_practic
         {
             InitializeComponent();
         }
+
+        private void FormSettings_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }
