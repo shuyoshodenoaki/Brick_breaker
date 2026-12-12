@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using System.IO; // Для иконки
 
 namespace kokurina_practic
 {
@@ -20,7 +21,6 @@ namespace kokurina_practic
         private bool isGameOver = false;
         private int currentDifficulty;
 
-        // Переменная для выбранного уровня (1 или 2)
         private int currentLevel;
 
         private int defaultPaddleWidth;
@@ -36,15 +36,24 @@ namespace kokurina_practic
 
         public Form3() : this(1, 1) { }
 
-        // Обновленный конструктор: принимает сложность и уровень
         public Form3(int difficulty, int level, float speed = 0, int width = 0)
         {
             this.Text = "Brick Breaker";
             this.ClientSize = new Size(screenWidth, screenHeight);
-            this.DoubleBuffered = true;
-            this.KeyPreview = true;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
+
+            // Иконка
+            if (Properties.Resources.iconkisya != null)
+            {
+                using (MemoryStream ms = new MemoryStream(Properties.Resources.iconkisya))
+                {
+                    this.Icon = new Icon(ms);
+                }
+            }
+
+            this.DoubleBuffered = true;
+            this.KeyPreview = true;
 
             this.BackgroundImage = Properties.Resources.bg;
             this.BackgroundImageLayout = ImageLayout.Stretch;
@@ -95,8 +104,8 @@ namespace kokurina_practic
             score = 0;
             isGameOver = false;
 
-            paddle = new Paddle(screenWidth / 2 - paddleWidth / 2, screenHeight - 40, paddleWidth, 15);
-            ball = new Ball(screenWidth / 2, screenHeight / 2, 20, ballSpeed);
+            paddle = new Paddle(screenWidth / 2 - paddleWidth / 2, screenHeight - 40, paddleWidth, 20);
+            ball = new Ball(screenWidth / 2, screenHeight / 2, 25, ballSpeed);
             bricks = new List<Brick>();
             bonuses = new List<Bonus>();
 
@@ -127,6 +136,7 @@ namespace kokurina_practic
             int brickWidth = 70;
             int brickHeight = 25;
             int padding = 5;
+
             int offsetX = (screenWidth - (cols * (brickWidth + padding))) / 2;
             int offsetY = 50;
 
@@ -136,20 +146,19 @@ namespace kokurina_practic
                 {
                     bool placeBrick = true;
 
-                    // УЗОРЫ ДЛЯ 2-ГО УРОВНЯ
                     if (currentLevel == 2)
                     {
                         if (currentDifficulty == 0)
                         {
-                            placeBrick = ((r + c) % 2 == 0); // Шахматка
+                            placeBrick = ((r + c) % 2 == 0);
                         }
                         else if (currentDifficulty == 1)
                         {
-                            placeBrick = (c >= r && c < cols - r); // Пирамида
+                            placeBrick = (c >= r && c < cols - r);
                         }
                         else if (currentDifficulty == 2)
                         {
-                            placeBrick = (r >= 1 && r <= 3 && c >= 2 && c <= 7) || ((r == 1 || r == 3) && (c == 1 || c == 8)); // Крепость
+                            placeBrick = (r >= 1 && r <= 3 && c >= 2 && c <= 7) || ((r == 1 || r == 3) && (c == 1 || c == 8));
                         }
                     }
 
@@ -171,7 +180,6 @@ namespace kokurina_practic
                         else if (r < 4) health = 2;
                     }
 
-                    // Взрывные блоки
                     if (currentDifficulty > 0 && currentLevel == 2)
                     {
                         if (r == 2 && c == 4) health = -1;
@@ -221,7 +229,7 @@ namespace kokurina_practic
             if (ball.X <= 0 || ball.X + ball.Size >= screenWidth) ball.SpeedX *= -1;
             if (ball.Y <= 0) ball.SpeedY *= -1;
 
-            // Проигрыш
+            // ПРОИГРЫШ
             if (ball.Y > screenHeight)
             {
                 lives--;
@@ -230,18 +238,25 @@ namespace kokurina_practic
                     isGameOver = true;
                     gameTimer.Stop();
 
-                    // ОСТАНАВЛИВАЕМ МУЗЫКУ ИГРЫ
                     MusicManager.StopMusic();
-
                     SoundManager.PlaySound(SoundManager.GameOver);
 
                     this.Hide();
                     FormGameOver gameOver = new FormGameOver(false, score);
-                    gameOver.ShowDialog();
 
-                    MusicManager.PlayMenuMusic();
-                    Form1 form1 = new Form1();
-                    form1.Show();
+                    // Если нажали "Играть снова"
+                    if (gameOver.ShowDialog() == DialogResult.Retry)
+                    {
+                        Form3 newGame = new Form3(currentDifficulty, currentLevel, customSpeed, customWidth);
+                        newGame.Show();
+                    }
+                    // Если нажали "В меню"
+                    else
+                    {
+                        MusicManager.PlayMenuMusic();
+                        Form1 form1 = new Form1();
+                        form1.Show();
+                    }
                     this.Close();
                 }
                 else
@@ -338,24 +353,31 @@ namespace kokurina_practic
                 else if (bonuses[i].Y > screenHeight) bonuses.RemoveAt(i);
             }
 
-            // ПОБЕДА (так как мы выбрали конкретный уровень)
+            // ПОБЕДА
             if (bricks.Count == 0)
             {
                 isGameOver = true;
                 gameTimer.Stop();
 
-                // ОСТАНАВЛИВАЕМ МУЗЫКУ ИГРЫ
                 MusicManager.StopMusic();
-
                 SoundManager.PlaySound(SoundManager.Win);
 
                 this.Hide();
                 FormGameOver gameOver = new FormGameOver(true, score);
-                gameOver.ShowDialog();
 
-                MusicManager.PlayMenuMusic();
-                Form1 form1 = new Form1();
-                form1.Show();
+                // Если нажали "Играть снова"
+                if (gameOver.ShowDialog() == DialogResult.Retry)
+                {
+                    Form3 newGame = new Form3(currentDifficulty, currentLevel, customSpeed, customWidth);
+                    newGame.Show();
+                }
+                // Если нажали "В меню"
+                else
+                {
+                    MusicManager.PlayMenuMusic();
+                    Form1 form1 = new Form1();
+                    form1.Show();
+                }
                 this.Close();
             }
 
@@ -418,7 +440,6 @@ namespace kokurina_practic
             g.DrawString($"Очки: {score}", new Font("Impact", 14), Brushes.White, 10, 10);
             g.DrawString($"Жизни: {lives}", new Font("Impact", 14), Brushes.White, screenWidth - 120, 10);
 
-            // Выводим выбранный уровень
             g.DrawString($"Уровень: {currentLevel}", new Font("Impact", 14), Brushes.Gray, screenWidth - 120, screenHeight - 30);
 
             if (widenTicks > 0)
@@ -438,13 +459,18 @@ namespace kokurina_practic
             {
                 float scale = 1.0f + (float)Math.Sin(lifeNotificationTicks * 0.2f) * 0.2f;
                 Font lifeFont = new Font("Impact", 24 * scale, FontStyle.Bold);
-                g.DrawString("+1 ЖИЗНЬ!", lifeFont, Brushes.Black, screenWidth / 2 - 70 + 2, screenHeight / 2 - 20 + 2);
-                g.DrawString("+1 ЖИЗНЬ!", lifeFont, Brushes.Red, screenWidth / 2 - 70, screenHeight / 2 - 20);
+                SizeF textSize = g.MeasureString("+1 ЖИЗНЬ!", lifeFont);
+                float posX = screenWidth / 2 - textSize.Width / 2;
+                float posY = screenHeight / 2 - 50;
+
+                g.DrawString("+1 ЖИЗНЬ!", lifeFont, Brushes.Black, posX + 2, posY + 2);
+                g.DrawString("+1 ЖИЗНЬ!", lifeFont, Brushes.Red, posX, posY);
             }
 
             string diffText = currentDifficulty == 0 ? "Нуб" : (currentDifficulty == 1 ? "Нормис" : "Про");
             g.DrawString($"Режим: {diffText}", new Font("Impact", 12), Brushes.LightGray, screenWidth / 2 - 40, 10);
-            g.DrawString("Нажмите Esc для паузы", new Font("Impact", 14), Brushes.Gray, 10, screenHeight - 25);
+
+            g.DrawString("Нажмите Esc для паузы", new Font("Impact", 10), Brushes.Gray, 10, screenHeight - 25);
 
             if (isPaused)
             {
@@ -456,10 +482,21 @@ namespace kokurina_practic
                 Font pauseFont = new Font("Impact", 36, FontStyle.Bold);
                 Font infoFont = new Font("Impact", 20, FontStyle.Regular);
 
-                g.DrawString("ПАУЗА", pauseFont, Brushes.White, screenWidth / 2 - 70, screenHeight / 2 - 100);
-                g.DrawString("Нажмите Esc, чтобы продолжить", infoFont, Brushes.LightGray, screenWidth / 2 - 150, screenHeight / 2 - 20);
-                g.DrawString("Нажмите 1, чтобы выйти в меню", infoFont, Brushes.Lime, screenWidth / 2 - 150, screenHeight / 2 + 20);
-                g.DrawString("Нажмите 2, чтобы закрыть игру", infoFont, Brushes.Red, screenWidth / 2 - 150, screenHeight / 2 + 60);
+                SizeF pauseSize = g.MeasureString("ПАУЗА", pauseFont);
+                g.DrawString("ПАУЗА", pauseFont, Brushes.White, screenWidth / 2 - pauseSize.Width / 2, screenHeight / 2 - 100);
+
+                string[] lines = {
+                    "Нажмите Esc, чтобы продолжить",
+                    "Нажмите 1, чтобы выйти в меню",
+                    "Нажмите 2, чтобы закрыть игру"
+                };
+                Brush[] colors = { Brushes.LightGray, Brushes.Lime, Brushes.Red };
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    SizeF lineSize = g.MeasureString(lines[i], infoFont);
+                    g.DrawString(lines[i], infoFont, colors[i], screenWidth / 2 - lineSize.Width / 2, screenHeight / 2 - 20 + (i * 40));
+                }
             }
         }
 
@@ -479,7 +516,7 @@ namespace kokurina_practic
                 if (e.KeyCode == Keys.D1 || e.KeyCode == Keys.NumPad1)
                 {
                     if (gameTimer != null) gameTimer.Stop();
-                    MusicManager.StopMusic(); // Тут тоже глушим музыку игры
+                    MusicManager.StopMusic();
                     MusicManager.PlayMenuMusic();
                     this.Close();
                     Form1 form1 = new Form1();
